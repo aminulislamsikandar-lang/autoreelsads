@@ -31,8 +31,8 @@ function loadConfig(env = process.env) {
     voices: { as: env.VOICE_AS || 'as-IN-YashicaNeural', en: env.VOICE_EN || 'en-IN-NeerjaNeural' },
     gemini: {
       keys: list(env.GEMINI_API_KEYS || env.GEMINI_API_KEY),
-      models: list(env.GEMINI_MODELS || env.GEMINI_MODEL, 'gemini-2.5-flash'),
-      verifyModels: list(env.GEMINI_VERIFY_MODELS, env.GEMINI_MODELS || env.GEMINI_MODEL || 'gemini-2.5-flash'),
+      models: list(env.GEMINI_MODELS || env.GEMINI_MODEL, 'gemini-3.5-flash,gemini-3.5-flash-lite'),
+      verifyModels: list(env.GEMINI_VERIFY_MODELS, env.GEMINI_MODELS || env.GEMINI_MODEL || 'gemini-3.5-flash,gemini-3.5-flash-lite'),
       base: env.GEMINI_BASE || 'https://generativelanguage.googleapis.com',
       retryMs: env.GEMINI_RETRY_MS === undefined || env.GEMINI_RETRY_MS === '' ? 3000 : Number(env.GEMINI_RETRY_MS)
     },
