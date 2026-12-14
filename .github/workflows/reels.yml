@@ -121,7 +121,7 @@ jobs:
 
       - name: Keep videos for review
         if: inputs.doctor != true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reels-videos
           path: reels/out/*.mp4
