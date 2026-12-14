@@ -8,7 +8,7 @@ const { pick } = require('./picker');
 const { makeScript, makeQuiz, fillUrl } = require('./script');
 const { renderVideo } = require('./render');
 const { loadHistory, saveHistory } = require('./state');
-const { collect, report } = require('./metrics');
+const { collect, refreshStats, report } = require('./metrics');
 const { doctor, printDoctor } = require('./doctor');
 const publishers = require('./publishers');
 
@@ -125,6 +125,9 @@ async function main(argv = process.argv.slice(2), env = process.env) {
   if (argv.includes('--metrics')) {
     const r = await collect(cfg, history);
     log(r.note || `metrics updated for ${r.updated} videos`);
+    const st = await refreshStats(cfg, history);
+    log(`dashboard views/likes refreshed: ${st.updated}`);
+    st.errors.slice(0, 5).forEach(e => console.error('  ✘', e));
     if (!dry) saveHistory(cfg.stateDir, history);
     report(history).forEach(x => log(`${x.course.padEnd(22)} videos ${String(x.videos).padStart(3)}  avg views ~${x.avgViews}`));
     return { made: 0, errors: 0 };

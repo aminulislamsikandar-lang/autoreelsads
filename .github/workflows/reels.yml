@@ -14,6 +14,10 @@ on:
       count:
         description: How many reels to make
         default: '1'
+      stats_only:
+        description: Only refresh views and likes
+        type: boolean
+        default: false
       dry_run:
         description: Only render, do not send or save anything
         type: boolean
@@ -102,25 +106,25 @@ jobs:
         if: inputs.doctor != true
         run: bash reels/scripts/state-load.sh
 
-      - name: Update YouTube view stats (feeds the learning loop)
+      - name: Update views and likes
         if: inputs.dry_run != true && inputs.doctor != true
         working-directory: reels
         continue-on-error: true
         run: npm run metrics
 
       - name: Make and publish a reel
-        if: inputs.doctor != true
+        if: inputs.stats_only != true && inputs.doctor != true
         working-directory: reels
         run: npm run run -- --count ${{ inputs.count || 1 }} ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Post Telegram quiz poll(s)
-        if: inputs.dry_run != true && inputs.doctor != true && env.TELEGRAM_BOT_TOKEN != '' && vars.QUIZ_PER_RUN != '0'
+        if: inputs.stats_only != true && inputs.dry_run != true && inputs.doctor != true && env.TELEGRAM_BOT_TOKEN != '' && vars.QUIZ_PER_RUN != '0'
         working-directory: reels
         continue-on-error: true
         run: npm run run -- --quiz --count ${{ vars.QUIZ_PER_RUN || 1 }}
 
       - name: Keep videos for review
-        if: inputs.doctor != true
+        if: inputs.stats_only != true && inputs.doctor != true
         uses: actions/upload-artifact@v4
         with:
           name: reels-videos

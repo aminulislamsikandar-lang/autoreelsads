@@ -1,67 +1,139 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Orbit Reels control</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Orbit Reels control</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1437;color:#eef2ff;font:16px/1.5 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:20px 16px 60px}
-h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 8px;border-bottom:3px solid #2dd4bf;padding-bottom:4px}
-label{display:block;margin:12px 0 4px}input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #47558f;background:#16224f;color:inherit;font:inherit}
-input[type=checkbox]{width:auto;margin-right:8px}button{margin:12px 8px 0 0;padding:10px 16px;border:0;border-radius:8px;background:#2dd4bf;color:#062a2a;font:600 15px system-ui;cursor:pointer}
-button.alt{background:#2a3a78;color:#fff}a{color:#2dd4bf}#msg{position:sticky;top:0;background:#fb923c;color:#2b1100;padding:8px 12px;border-radius:8px}#msg:empty{display:none}
-li{padding:8px 0;border-bottom:1px solid #26346e;overflow-wrap:anywhere}ul{list-style:none;padding:0}small{color:#aab6e8}
+:root{--bg:#0b1437;--card:#142052;--line:#2b3a7c;--ink:#eef2ff;--dim:#a9b6e8;--teal:#2dd4bf;--amber:#fb923c;--red:#f87171}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{max-width:760px;margin:auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:26px;margin:4px 0 16px}h2{font-size:19px;margin:24px 0 8px}
+label{display:block;margin:12px 0 4px;color:var(--dim)}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f1a47;color:var(--ink);font:inherit}
+button{padding:12px 18px;border:0;border-radius:10px;background:var(--teal);color:#062a2a;font:600 15px system-ui;cursor:pointer;transition:transform .1s,opacity .2s}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:wait}button.alt{background:var(--line);color:#fff}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}.row>.grow{flex:1;min-width:0}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.chips label{margin:0;color:var(--ink)}.chips input{position:absolute;opacity:0;width:1px}.chips span{display:block;padding:9px 16px;border-radius:99px;border:1px solid var(--line);cursor:pointer}
+.chips input:checked+span{background:var(--teal);color:#062a2a;border-color:var(--teal);font-weight:600}.chips input:focus-visible+span{outline:3px solid var(--amber)}
+.studio{display:grid;grid-template-columns:200px 1fr;gap:18px}@media(max-width:560px){.studio{grid-template-columns:1fr}}
+.phone{aspect-ratio:9/16;width:100%;max-width:220px;margin:auto;border:2px dashed var(--line);border-radius:22px;display:grid;place-items:center;overflow:hidden;text-align:center;color:var(--dim);cursor:pointer}
+.phone video{width:100%;height:100%;object-fit:cover}.phone.over{border-color:var(--teal)}
+progress{width:100%;height:10px;accent-color:var(--teal);margin-top:12px}
+ul{list-style:none;padding:0;margin:0}li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}li a{color:var(--ink)}li small{color:var(--dim);display:block}
+.tag{flex:none;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--line)}.good{background:var(--teal);color:#062a2a}.bad{background:var(--red);color:#330808}.busy{background:var(--amber);color:#2b1100}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}.stats .card{margin:0}.stats b{display:block;font-size:28px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#0f1a47;border-top:1px solid var(--line)}
+nav button{flex:1;max-width:150px;background:none;color:var(--dim);padding:10px 4px}nav button[aria-selected=true]{background:var(--teal);color:#062a2a}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:12px 16px;border-radius:12px;background:var(--amber);color:#2b1100;font-weight:600;z-index:2}#toast:empty{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body><main>
-<h1>Orbit Reels control</h1><small>Videos GitHub Actions par bante hain. Yeh page unhe chalata aur dikhata hai.</small>
-<div id="msg" role="status"></div>
-<section id="login"><h2>Login</h2><label for="repo">Repo</label><input id="repo" value="aminulislamsikandar-lang/autoreelsads"><label for="tok">GitHub token</label><input id="tok" type="password" autocomplete="off">
-<label><input id="keep" type="checkbox">Is device par yaad rakho (sirf apne phone/PC par)</label><button id="go">Login</button></section>
-<section id="app" hidden>
-<button class="alt" id="ref">Refresh</button><button class="alt" id="out">Logout</button>
-<h2>Settings</h2><div id="vars"></div><button id="save">Save settings</button>
-<h2>Abhi chalao</h2><label for="count">Kitni videos</label><select id="count"><option>1</option><option>2</option><option>3</option></select>
-<button data-run="">Video banao</button><button class="alt" data-run="dry_run">Sirf test (bhejo nahi)</button><button class="alt" data-run="doctor">Health check</button>
-<h2>Runs</h2><ul id="runs"></ul><h2>History</h2><ul id="hist"></ul></section></main>
+<h1>Orbit Reels</h1>
+<section id="login" class="card"><label for="repo">Repo</label><input id="repo" value="aminulislamsikandar-lang/autoreelsads"><label for="tok">GitHub token</label><input id="tok" type="password" autocomplete="off"><div class="row chips"><label><input id="keep" type="checkbox"><span>Is device par yaad rakho</span></label><button id="go">Login</button></div></section>
+<div id="app" hidden>
+<section data-tab="Upload">
+ <div class="card studio"><div><div class="phone" id="drop" tabindex="0" role="button" aria-label="Video chuno"><span id="hint">Video chuno<br>ya yahan chhodo</span><video id="vid" controls playsinline hidden></video></div><input id="file" type="file" accept="video/mp4" hidden></div>
+ <div><label for="title">Title</label><input id="title" maxlength="90"><label for="cap">Caption</label><textarea id="cap" rows="4" maxlength="2000"></textarea><label>Kahan post karein</label><div class="row chips" id="pf"></div><progress id="bar" max="100" value="0" hidden></progress><div class="row"><button id="pub">Publish karo</button><button class="alt" id="change">Video badlo</button></div></div></div>
+</section>
+<section data-tab="Banao" hidden><div class="card"><label for="count">Kitni videos</label><select id="count"><option>1</option><option>2</option><option>3</option></select><div class="row"><button data-run="">Video banao</button><button class="alt" data-run="dry_run">Sirf test</button><button class="alt" data-run="doctor">Health check</button></div></div>
+ <h2>Runs</h2><ul id="runs"></ul></section>
+<section data-tab="Views" hidden><div class="stats" id="total"></div><div class="row"><select id="sort" class="grow" aria-label="Sort"><option value="new">Naye pehle</option><option value="views">Zyada views pehle</option></select><button data-run="stats_only">Views update karo</button></div><ul id="views"></ul></section>
+<section data-tab="History" hidden><input id="find" type="search" placeholder="Search: id ya status" aria-label="History search"><ul id="hist"></ul></section>
+<section data-tab="Settings" hidden><div class="card" id="vars"></div><div class="row"><button id="save">Save settings</button><button class="alt" id="out">Logout</button></div></section>
+</div></main><nav id="nav" hidden></nav><div id="toast" role="status"></div>
 <script>
-let API='';const $=id=>document.getElementById(id);
-const FIELDS=[['REELS_ENABLED','Roz ka automatic schedule',['false','true']],['AUTO_PUBLISH','Bina pooche public post',['false','true']],['PLATFORMS','Public post kahan (youtube,instagram,facebook, ya telegram)'],['CLASSES','Classes (jaise 10)'],['COURSES','Courses (khaali = sab)'],['QUIZ_PER_RUN','Telegram quiz poll (sirf Telegram laga ho tab)',['1','0']],['EXAM_DATE','Exam date','date'],['CHANNEL_URL','Channel link']];
-let token='',old={};
-const say=t=>$('msg').textContent=t;
+const $=id=>document.getElementById(id);
+const FIELDS=[['REELS_ENABLED','Roz ka automatic schedule',['false','true']],['AUTO_PUBLISH','Bina pooche public post',['false','true']],['PLATFORMS','Public post kahan (youtube,instagram,facebook,telegram)'],['CLASSES','Classes (jaise 10)'],['COURSES','Courses (khaali = sab)'],['QUIZ_PER_RUN','Telegram quiz poll',['1','0']],['EXAM_DATE','Exam date','date'],['CHANNEL_URL','Channel link']];
+const NAMES={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',telegram:'Telegram'};
+let API='',token='',old={},history_=[],timer,toastTimer;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function say(t,stay){clearTimeout(toastTimer);$('toast').textContent=t;if(t&&!stay)toastTimer=setTimeout(()=>$('toast').textContent='',6000)}
+const when=d=>new Date(d).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'});
+const errText=s=>s===401?'Token galat ya expire ho gaya.':s===403?'Token mein permission kam hai.':s===404?'Nahi mila (404). Code push hua? Token mein yeh repo chuna?':'GitHub error '+s;
 async function gh(path,method='GET',body,accept){
-  const r=await fetch(API+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:accept||'application/vnd.github+json'},body:body&&JSON.stringify(body)});
-  if(!r.ok){const e=new Error(r.status===401?'Token galat ya expire ho gaya.':r.status===403?'Token mein permission kam hai.':r.status===404?'Nahi mila (404). reels code push hua? Token mein yeh repo chuna?':'GitHub error '+r.status);e.status=r.status;throw e}
-  const t=await r.text();return t?JSON.parse(t):null;
+ const r=await fetch(API+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:accept||'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+ if(!r.ok){const e=new Error(errText(r.status));e.status=r.status;throw e}
+ const t=await r.text();return t?JSON.parse(t):null;
 }
-for(const [k,name,opt] of FIELDS){
-  const l=document.createElement('label');l.htmlFor=k;l.textContent=name;
-  const i=document.createElement(Array.isArray(opt)?'select':'input');i.id=k;
-  if(Array.isArray(opt))opt.forEach(v=>i.add(new Option(v==='true'||v==='1'?'On':'Off',v)));else if(opt)i.type=opt;
-  $('vars').append(l,i);
+// XHR isliye, taaki upload ka progress dikhe
+function sendBlob(content){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',API+'/git/blobs');x.setRequestHeader('Authorization','Bearer '+token);x.upload.onprogress=e=>{if(e.lengthComputable)$('bar').value=e.loaded/e.total*100};x.onload=()=>x.status<300?ok(JSON.parse(x.responseText)):no(new Error(errText(x.status)));x.onerror=()=>no(new Error('Internet check karo, upload ruk gaya.'));x.send(JSON.stringify({content,encoding:'base64'}))})}
+const safe=(f,btn)=>async()=>{if(btn)btn.disabled=true;try{await f()}catch(e){say(e.message,true)}finally{if(btn)btn.disabled=false}};
+function row(main,sub,tag,cls,url){const li=el('li'),box=el('div'),a=el(url?'a':'span',main);if(url){a.href=url;a.target='_blank';a.rel='noopener'}box.append(a,el('small',sub));li.append(box);if(tag)li.append(el('span',tag,'tag '+(cls||'')));return li}
+function fill(id,rows,empty){$(id).replaceChildren(...(rows.length?rows:[el('li',empty)]))}
+const tone=s=>/success|published/.test(s)?'good':/fail|error|cancel/.test(s)?'bad':/progress|queued|pending|partial|waiting/.test(s)?'busy':'';
+async function loadRuns(){
+ clearTimeout(timer);
+ const r=(await gh('/actions/runs?per_page=10')).workflow_runs;
+ fill('runs',r.map(x=>{const s=x.conclusion||x.status;return row(x.name,when(x.created_at),s,tone(s),x.html_url)}),'Abhi koi run nahi. Upar se ek video banao.');
+ if(r.some(x=>x.status!=='completed'))timer=setTimeout(safe(loadRuns),15000);else if(loadRuns.busy)await loadHistory();
+ loadRuns.busy=r.some(x=>x.status!=='completed');
 }
-function list(id,rows,empty){
-  $(id).replaceChildren(...(rows.length?rows:[[empty]]).map(([text,url])=>{const li=document.createElement('li');const e=document.createElement(url?'a':'span');e.textContent=text;if(url){e.href=url;e.target='_blank';e.rel='noopener'}li.append(e);return li}));
+async function loadHistory(){
+ try{history_=await gh('/contents/history.json?ref=reels-state','GET',null,'application/vnd.github.raw+json')}catch(e){if(e.status!==404)throw e;history_=[]}
+ drawViews();drawHistory();
 }
-const when=d=>new Date(d).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+function drawViews(){
+ const sum={},rows=[];
+ for(const x of history_.slice().reverse())for(const p of ['youtube','instagram','facebook']){
+  const r=(x.results||{})[p];if(!r)continue;const s=(x.stats||{})[p];
+  if(s){const t=sum[p]||(sum[p]={v:0,l:0});t.v+=s.views;t.l+=s.likes}
+  rows.push({n:s?s.views:-1,node:row(x.id,NAMES[p]+', '+when(x.at),s?s.views+' views, '+s.likes+' likes':'data nahi','',r.url)});
+ }
+ if($('sort').value==='views')rows.sort((a,b)=>b.n-a.n);
+ $('total').replaceChildren(...Object.entries(sum).map(([p,t])=>{const c=el('div',null,'card');c.append(el('span',NAMES[p]),el('b',t.v.toLocaleString('en-IN')),el('span','views, '+t.l.toLocaleString('en-IN')+' likes'));return c}));
+ fill('views',rows.slice(0,50).map(r=>r.node),'Abhi koi video post nahi hui.');
+}
+function drawHistory(){
+ const q=$('find').value.toLowerCase();
+ fill('hist',history_.slice().reverse().filter(x=>(x.id+' '+x.status).toLowerCase().includes(q)).slice(0,40).map(x=>row(x.id,when(x.at)+(x.errors&&Object.keys(x.errors).length?'. '+Object.entries(x.errors).map(([k,v])=>k+': '+v).join('; '):x.reason?'. '+x.reason:''),x.status,tone(x.status))),'Kuch nahi mila.');
+}
+function tab(name){document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!==name);[...$('nav').children].forEach(b=>b.setAttribute('aria-selected',b.textContent===name));scrollTo(0,0)}
 async function load(){
-  API='https://api.github.com/repos/'+$('repo').value.trim();
-  say('Load ho raha hai…');
-  const v=await gh('/actions/variables?per_page=30');old=Object.fromEntries(v.variables.map(x=>[x.name,x.value]));
-  FIELDS.forEach(([k,,opt])=>$(k).value=old[k]??(Array.isArray(opt)?opt[0]:''));
-  $('login').hidden=true;$('app').hidden=false;
-  try{const r=await gh('/actions/workflows/reels.yml/runs?per_page=8');list('runs',r.workflow_runs.map(x=>[`${when(x.created_at)}: ${x.conclusion||x.status} (kholo, video neeche Artifacts mein)`,x.html_url]),'Abhi koi run nahi.')}catch(e){list('runs',[],e.message)}
-  try{const h=await gh('/contents/history.json?ref=reels-state','GET',null,'application/vnd.github.raw+json');list('hist',h.slice(-30).reverse().map(x=>[`${when(x.at)}: ${x.status}, ${x.id}`]),'History khaali hai.')}catch(e){list('hist',[],e.status===404?'History abhi bani nahi.':e.message)}
-  say('');
+ API='https://api.github.com/repos/'+$('repo').value.trim();say('Load ho raha hai…',true);
+ const v=await gh('/actions/variables?per_page=30');old=Object.fromEntries(v.variables.map(x=>[x.name,x.value]));
+ FIELDS.forEach(([k,,o])=>$(k).value=old[k]??(Array.isArray(o)?o[0]:''));
+ $('login').hidden=true;$('app').hidden=$('nav').hidden=false;
+ await Promise.all([safe(loadRuns)(),safe(loadHistory)()]);if($('toast').textContent==='Load ho raha hai…')say('');
 }
-const safe=f=>async()=>{try{await f()}catch(e){say(e.message)}};
-$('go').onclick=safe(async()=>{token=$('tok').value.trim();await load();try{($('keep').checked?localStorage:sessionStorage).setItem('reelsRepo',$('repo').value.trim());($('keep').checked?localStorage:sessionStorage).setItem('reelsToken',token)}catch{}$('tok').value=''});
-$('ref').onclick=safe(load);
-$('out').onclick=()=>{try{localStorage.removeItem('reelsToken');sessionStorage.removeItem('reelsToken')}catch{}location.reload()};
-$('save').onclick=safe(async()=>{
-  const pub=$('AUTO_PUBLISH').value==='true'&&old.AUTO_PUBLISH!=='true';
-  if(pub&&!$('save').dataset.ok){$('save').dataset.ok=1;say('Public posting on ho rahi hai. Pakka ho to Save dobara dabao.');return}
-  for(const [k] of FIELDS){const val=$(k).value.trim();if(val===(old[k]??''))continue;
-    if(!val)await gh('/actions/variables/'+k,'DELETE');else await gh('/actions/variables'+(k in old?'/'+k:''),k in old?'PATCH':'POST',{name:k,value:val})}
-  delete $('save').dataset.ok;await load();say('Settings save ho gayi.');
-});
+for(const [k,name,o] of FIELDS){const l=el('label',name),i=el(Array.isArray(o)?'select':'input');l.htmlFor=i.id=k;if(Array.isArray(o))o.forEach(v=>i.add(new Option(v==='true'||v==='1'?'On':'Off',v)));else if(o)i.type=o;$('vars').append(l,i)}
+for(const [v,n] of Object.entries(NAMES)){const l=el('label'),i=el('input');i.type='checkbox';i.value=v;l.append(i,el('span',n));$('pf').append(l)}
+document.querySelectorAll('[data-tab]').forEach((s,i)=>{const b=el('button',s.dataset.tab);b.onclick=()=>tab(s.dataset.tab);b.setAttribute('aria-selected',!i);$('nav').append(b)});
+function pick(f){
+ if(!f)return;if(f.type!=='video/mp4')return say('Sirf MP4 video chuno.');if(f.size>40*1048576)return say('Video 40 MB se chhoti honi chahiye.');
+ pick.file=f;URL.revokeObjectURL($('vid').src);$('vid').src=URL.createObjectURL(f);$('vid').hidden=false;$('hint').hidden=true;
+}
+$('drop').onclick=e=>{if(e.target!==$('vid'))$('file').click()};$('drop').onkeydown=e=>{if(e.key==='Enter')$('file').click()};
+$('change').onclick=()=>$('file').click();$('file').onchange=e=>pick(e.target.files[0]);
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');pick(e.dataTransfer.files[0])};
+$('pub').onclick=safe(async()=>{
+ const f=pick.file,title=$('title').value.trim(),platforms=[...$('pf').querySelectorAll(':checked')].map(x=>x.value).join(',');
+ if(!f||!title||!platforms)return say('Video, title aur kam se kam ek platform chuno.');
+ if(!confirm(`Yeh video PUBLIC post hogi: ${platforms}. Pakka?`))return;
+ $('bar').hidden=false;$('bar').value=0;
+ try{
+  await gh('/contents/.github/workflows/upload.yml');
+  say('Upload ho raha hai, page band mat karo…',true);
+  const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+  const id='upload-'+Date.now(),blob=await sendBlob(data);
+  const tree=await gh('/git/trees','POST',{tree:[{path:'video.mp4',mode:'100644',type:'blob',sha:blob.sha}]});
+  const commit=await gh('/git/commits','POST',{message:id,tree:tree.sha,parents:[]});
+  await gh('/git/refs','POST',{ref:'refs/heads/'+id,sha:commit.sha});
+  await gh('/actions/workflows/upload.yml/dispatches','POST',{ref:'main',inputs:{upload_id:id,title,caption:$('cap').value.trim(),platforms}});
+  say('Bhej diya. Result Banao tab ke Runs mein dikhega.');setTimeout(safe(loadRuns),4000);
+ }finally{$('bar').hidden=true}
+},$('pub'));
 document.querySelectorAll('[data-run]').forEach(b=>b.onclick=safe(async()=>{
-  b.disabled=true;try{const inputs={count:$('count').value};if(b.dataset.run)inputs[b.dataset.run]='true';
-  await gh('/actions/workflows/reels.yml/dispatches','POST',{ref:'main',inputs});say('Shuru ho gaya. 1 minute baad Refresh dabao.')}finally{b.disabled=false}
-}));
+ const inputs={count:$('count').value};if(b.dataset.run)inputs[b.dataset.run]='true';
+ await gh('/actions/workflows/reels.yml/dispatches','POST',{ref:'main',inputs});say('Shuru ho gaya. Runs apne aap update honge.');setTimeout(safe(loadRuns),4000);
+},b));
+$('save').onclick=safe(async()=>{
+ if($('AUTO_PUBLISH').value==='true'&&old.AUTO_PUBLISH!=='true'&&!confirm('Public auto posting on karein?'))return;
+ for(const [k] of FIELDS){const val=$(k).value.trim();if(val===(old[k]??''))continue;
+  if(!val)await gh('/actions/variables/'+k,'DELETE');else await gh('/actions/variables'+(k in old?'/'+k:''),k in old?'PATCH':'POST',{name:k,value:val})}
+ await load();say('Settings save ho gayi.');
+},$('save'));
+$('sort').onchange=drawViews;$('find').oninput=drawHistory;
+$('go').onclick=safe(async()=>{token=$('tok').value.trim();await load();try{const s=$('keep').checked?localStorage:sessionStorage;s.setItem('reelsRepo',$('repo').value.trim());s.setItem('reelsToken',token)}catch{}$('tok').value=''},$('go'));
+$('out').onclick=()=>{try{for(const s of [localStorage,sessionStorage])s.removeItem('reelsToken')}catch{}location.reload()};
 try{$('repo').value=sessionStorage.getItem('reelsRepo')||localStorage.getItem('reelsRepo')||$('repo').value;token=sessionStorage.getItem('reelsToken')||localStorage.getItem('reelsToken')||''}catch{}
 if(token)safe(load)();
 </script></body></html>

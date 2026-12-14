@@ -1,0 +1,54 @@
+name: Publish my video
+on:
+  workflow_dispatch:
+    inputs:
+      upload_id: { required: true }
+      title: { required: true }
+      caption: { required: false }
+      platforms: { required: true }
+permissions:
+  contents: write
+concurrency:
+  group: reels
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      UPLOAD_ID: ${{ inputs.upload_id }}
+      UPLOAD_TITLE: ${{ inputs.title }}
+      UPLOAD_CAPTION: ${{ inputs.caption }}
+      PLATFORMS: ${{ inputs.platforms }}
+      UPLOAD_FILE: ${{ github.workspace }}/incoming/video.mp4
+      YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+      META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+    steps:
+      - name: Check upload id
+        run: '[[ "$UPLOAD_ID" =~ ^upload-[0-9]+$ ]]'
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.upload_id }}
+          path: incoming
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: reels
+      - run: bash reels/scripts/state-load.sh
+      - name: Publish
+        run: node reels/src/upload.js
+      - name: Save history
+        if: always()
+        run: bash reels/scripts/state-save.sh
+      - name: Remove the temporary upload
+        if: always()
+        run: git push origin --delete "$UPLOAD_ID" || true
