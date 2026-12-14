@@ -1,0 +1,133 @@
+# Free scheduled Reels/Shorts + Telegram quiz automation. Runs on GitHub Actions (no server needed).
+# History is kept on a separate branch `reels-state`, so main stays clean and CI is not re-triggered.
+name: Reels automation
+
+on:
+  schedule:
+    - cron: '0 1 * * *'     # 06:30 IST  (before school)
+    - cron: '0 7 * * *'     # 12:30 IST  (lunch break)
+    - cron: '0 11 * * *'    # 16:30 IST  (after school)
+    - cron: '0 14 * * *'    # 19:30 IST  (study time)
+    - cron: '0 16 * * *'    # 21:30 IST  (late study / scroll time)
+  workflow_dispatch:
+    inputs:
+      count:
+        description: How many reels to make
+        default: '1'
+      dry_run:
+        description: Only render, do not send or save anything
+        type: boolean
+        default: false
+      doctor:
+        description: Only run the setup health check (keys, tokens, bot, channel)
+        type: boolean
+        default: false
+
+concurrency:
+  group: reels
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  reels:
+    # schedule sirf tab chalega jab dashboard se REELS_ENABLED on ho
+    if: github.event_name == 'workflow_dispatch' || vars.REELS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BANK_DIR: ${{ github.workspace }}/bank
+      CLASSES: ${{ vars.CLASSES }}
+      COURSES: ${{ vars.COURSES }}
+      APP_URL: ${{ vars.APP_URL }}
+      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
+      PLATFORMS: ${{ vars.PLATFORMS }}
+      VOICE_AS: ${{ vars.VOICE_AS }}
+      VOICE_EN: ${{ vars.VOICE_EN }}
+      CHANNEL_URL: ${{ vars.CHANNEL_URL }}
+      EXAM_DATE: ${{ vars.EXAM_DATE }}
+      EXAM_NAME: ${{ vars.EXAM_NAME }}
+      MAX_SECONDS: ${{ vars.MAX_SECONDS }}
+      EXTRA_TAGS: ${{ vars.EXTRA_TAGS }}
+      VERIFY: ${{ vars.VERIFY }}
+      ANIMATE: ${{ vars.ANIMATE }}
+      BANDIT: ${{ vars.BANDIT }}
+      TTS_PROVIDER: ${{ vars.TTS_PROVIDER }}
+      TTS_COMMAND: ${{ vars.TTS_COMMAND }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      YT_API_KEY: ${{ secrets.YT_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_OWNER_CHAT_ID: ${{ secrets.TELEGRAM_OWNER_CHAT_ID }}
+      TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+      META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # sawaal Orbit Tutorial ke public repo se sirf padhe jaate hain
+      - uses: actions/checkout@v4
+        with:
+          repository: aminulislamsikandar-lang/orbit-firebase
+          path: bank
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: reels/package-lock.json
+
+      - name: Install ffmpeg and edge-tts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pipx install edge-tts
+
+      - name: Install packages
+        run: npm ci
+        working-directory: reels
+
+      - name: Health check (doctor)
+        if: inputs.doctor == true
+        working-directory: reels
+        run: npm run doctor
+
+      - name: Load history
+        if: inputs.doctor != true
+        run: bash reels/scripts/state-load.sh
+
+      - name: Update YouTube view stats (feeds the learning loop)
+        if: inputs.dry_run != true && inputs.doctor != true
+        working-directory: reels
+        continue-on-error: true
+        run: npm run metrics
+
+      - name: Make and publish a reel
+        if: inputs.doctor != true
+        working-directory: reels
+        run: npm run run -- --count ${{ inputs.count || 1 }} ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Post Telegram quiz poll(s)
+        if: inputs.dry_run != true && inputs.doctor != true && env.TELEGRAM_BOT_TOKEN != '' && vars.QUIZ_PER_RUN != '0'
+        working-directory: reels
+        continue-on-error: true
+        run: npm run run -- --quiz --count ${{ vars.QUIZ_PER_RUN || 1 }}
+
+      - name: Keep videos for review
+        if: inputs.doctor != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: reels-videos
+          path: reels/out/*.mp4
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Save history
+        if: always() && inputs.dry_run != true && inputs.doctor != true
+        run: bash reels/scripts/state-save.sh

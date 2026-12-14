@@ -1,0 +1,26 @@
+{
+  "name": "orbit-reels",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free automation: Orbit question bank -> verified Assamese/English Shorts & Reels + Telegram quizzes, self-optimizing",
+  "scripts": {
+    "stats": "node src/run.js --stats",
+    "dry": "node src/run.js --dry-run --count 1",
+    "run": "node src/run.js",
+    "test": "node --test test/*.test.js",
+    "quiz": "node src/run.js --quiz --dry-run --count 1",
+    "metrics": "node src/run.js --metrics",
+    "doctor": "node src/run.js --doctor",
+    "setup:youtube": "node tools/setup-youtube.js",
+    "setup:meta": "node tools/setup-meta.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans": "^5.3.1",
+    "@fontsource/noto-sans-bengali": "^5.3.1",
+    "@fontsource/noto-sans-math": "^5.3.1",
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}

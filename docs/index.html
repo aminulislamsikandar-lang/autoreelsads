@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Orbit Reels control</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1437;color:#eef2ff;font:16px/1.5 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 8px;border-bottom:3px solid #2dd4bf;padding-bottom:4px}
+label{display:block;margin:12px 0 4px}input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #47558f;background:#16224f;color:inherit;font:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}button{margin:12px 8px 0 0;padding:10px 16px;border:0;border-radius:8px;background:#2dd4bf;color:#062a2a;font:600 15px system-ui;cursor:pointer}
+button.alt{background:#2a3a78;color:#fff}a{color:#2dd4bf}#msg{position:sticky;top:0;background:#fb923c;color:#2b1100;padding:8px 12px;border-radius:8px}#msg:empty{display:none}
+li{padding:8px 0;border-bottom:1px solid #26346e;overflow-wrap:anywhere}ul{list-style:none;padding:0}small{color:#aab6e8}
+</style></head><body><main>
+<h1>Orbit Reels control</h1><small>Videos GitHub Actions par bante hain. Yeh page unhe chalata aur dikhata hai.</small>
+<div id="msg" role="status"></div>
+<section id="login"><h2>Login</h2><label for="repo">Repo</label><input id="repo" value="aminulislamsikandar-lang/autoreelsads"><label for="tok">GitHub token</label><input id="tok" type="password" autocomplete="off">
+<label><input id="keep" type="checkbox">Is device par yaad rakho (sirf apne phone/PC par)</label><button id="go">Login</button></section>
+<section id="app" hidden>
+<button class="alt" id="ref">Refresh</button><button class="alt" id="out">Logout</button>
+<h2>Settings</h2><div id="vars"></div><button id="save">Save settings</button>
+<h2>Abhi chalao</h2><label for="count">Kitni videos</label><select id="count"><option>1</option><option>2</option><option>3</option></select>
+<button data-run="">Video banao</button><button class="alt" data-run="dry_run">Sirf test (bhejo nahi)</button><button class="alt" data-run="doctor">Health check</button>
+<h2>Runs</h2><ul id="runs"></ul><h2>History</h2><ul id="hist"></ul></section></main>
+<script>
+let API='';const $=id=>document.getElementById(id);
+const FIELDS=[['REELS_ENABLED','Roz ka automatic schedule',['false','true']],['AUTO_PUBLISH','Bina pooche public post',['false','true']],['PLATFORMS','Public post kahan (youtube,instagram,facebook, ya telegram)'],['CLASSES','Classes (jaise 10)'],['COURSES','Courses (khaali = sab)'],['QUIZ_PER_RUN','Telegram quiz poll (sirf Telegram laga ho tab)',['1','0']],['EXAM_DATE','Exam date','date'],['CHANNEL_URL','Channel link']];
+let token='',old={};
+const say=t=>$('msg').textContent=t;
+async function gh(path,method='GET',body,accept){
+  const r=await fetch(API+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:accept||'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  if(!r.ok){const e=new Error(r.status===401?'Token galat ya expire ho gaya.':r.status===403?'Token mein permission kam hai.':r.status===404?'Nahi mila (404). reels code push hua? Token mein yeh repo chuna?':'GitHub error '+r.status);e.status=r.status;throw e}
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+for(const [k,name,opt] of FIELDS){
+  const l=document.createElement('label');l.htmlFor=k;l.textContent=name;
+  const i=document.createElement(Array.isArray(opt)?'select':'input');i.id=k;
+  if(Array.isArray(opt))opt.forEach(v=>i.add(new Option(v==='true'||v==='1'?'On':'Off',v)));else if(opt)i.type=opt;
+  $('vars').append(l,i);
+}
+function list(id,rows,empty){
+  $(id).replaceChildren(...(rows.length?rows:[[empty]]).map(([text,url])=>{const li=document.createElement('li');const e=document.createElement(url?'a':'span');e.textContent=text;if(url){e.href=url;e.target='_blank';e.rel='noopener'}li.append(e);return li}));
+}
+const when=d=>new Date(d).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+async function load(){
+  API='https://api.github.com/repos/'+$('repo').value.trim();
+  say('Load ho raha hai…');
+  const v=await gh('/actions/variables?per_page=30');old=Object.fromEntries(v.variables.map(x=>[x.name,x.value]));
+  FIELDS.forEach(([k,,opt])=>$(k).value=old[k]??(Array.isArray(opt)?opt[0]:''));
+  $('login').hidden=true;$('app').hidden=false;
+  try{const r=await gh('/actions/workflows/reels.yml/runs?per_page=8');list('runs',r.workflow_runs.map(x=>[`${when(x.created_at)}: ${x.conclusion||x.status} (kholo, video neeche Artifacts mein)`,x.html_url]),'Abhi koi run nahi.')}catch(e){list('runs',[],e.message)}
+  try{const h=await gh('/contents/history.json?ref=reels-state','GET',null,'application/vnd.github.raw+json');list('hist',h.slice(-30).reverse().map(x=>[`${when(x.at)}: ${x.status}, ${x.id}`]),'History khaali hai.')}catch(e){list('hist',[],e.status===404?'History abhi bani nahi.':e.message)}
+  say('');
+}
+const safe=f=>async()=>{try{await f()}catch(e){say(e.message)}};
+$('go').onclick=safe(async()=>{token=$('tok').value.trim();await load();try{($('keep').checked?localStorage:sessionStorage).setItem('reelsRepo',$('repo').value.trim());($('keep').checked?localStorage:sessionStorage).setItem('reelsToken',token)}catch{}$('tok').value=''});
+$('ref').onclick=safe(load);
+$('out').onclick=()=>{try{localStorage.removeItem('reelsToken');sessionStorage.removeItem('reelsToken')}catch{}location.reload()};
+$('save').onclick=safe(async()=>{
+  const pub=$('AUTO_PUBLISH').value==='true'&&old.AUTO_PUBLISH!=='true';
+  if(pub&&!$('save').dataset.ok){$('save').dataset.ok=1;say('Public posting on ho rahi hai. Pakka ho to Save dobara dabao.');return}
+  for(const [k] of FIELDS){const val=$(k).value.trim();if(val===(old[k]??''))continue;
+    if(!val)await gh('/actions/variables/'+k,'DELETE');else await gh('/actions/variables'+(k in old?'/'+k:''),k in old?'PATCH':'POST',{name:k,value:val})}
+  delete $('save').dataset.ok;await load();say('Settings save ho gayi.');
+});
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=safe(async()=>{
+  b.disabled=true;try{const inputs={count:$('count').value};if(b.dataset.run)inputs[b.dataset.run]='true';
+  await gh('/actions/workflows/reels.yml/dispatches','POST',{ref:'main',inputs});say('Shuru ho gaya. 1 minute baad Refresh dabao.')}finally{b.disabled=false}
+}));
+try{$('repo').value=sessionStorage.getItem('reelsRepo')||localStorage.getItem('reelsRepo')||$('repo').value;token=sessionStorage.getItem('reelsToken')||localStorage.getItem('reelsToken')||''}catch{}
+if(token)safe(load)();
+</script></body></html>
