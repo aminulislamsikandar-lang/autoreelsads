@@ -67,12 +67,12 @@ jobs:
       META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
       META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       # sawaal Orbit Tutorial ke public repo se sirf padhe jaate hain
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: aminulislamsikandar-lang/orbit-firebase
           path: bank
