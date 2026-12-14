@@ -1,1 +1,13 @@
-[]
+[
+ {
+  "id": "c1-p6-1",
+  "course": "c10-science",
+  "at": "2026-12-14T10:42:53.265Z",
+  "mode": "ai",
+  "seconds": 41,
+  "silent": false,
+  "results": {},
+  "errors": {},
+  "status": "previewed"
+ }
+]
